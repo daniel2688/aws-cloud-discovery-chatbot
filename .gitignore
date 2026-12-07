@@ -1,0 +1,20 @@
+# Config real del front (usar config.example.js)
+config.js
+!config.example.js
+# Secretos y entornos
+.env
+*.pem
+*.key
+# Artefactos de build de Lambda
+*.zip
+__pycache__/
+*.pyc
+.venv/
+# CloudFormation / SAM
+packaged*.yaml
+.aws-sam/
+# SO / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

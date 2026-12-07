@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discovery AWS | Equipo de Seguridad AWS</title>
+<style>
+  :root {
+    --navy:#0b1f3a; --navy2:#12305a; --ink:#16263d; --muted:#60708a; --paper:#f2f5f9; --surface:#ffffff;
+    --rule:#dce3ec; --cobalt:#1f5eff; --cobalt-dark:#1648cc; --teal:#14b8b0; --amber:#f2a93b; --danger:#b3261e;
+    --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html,body { height:100%; }
+  body { margin:0; font:15px/1.55 var(--font); color:var(--ink); background:var(--paper); display:flex; flex-direction:column; min-height:100vh; }
+  button { font:inherit; cursor:pointer; color:inherit; }
+  :focus-visible { outline:3px solid var(--amber); outline-offset:2px; }
+
+  /* ---------- Cabecera ---------- */
+  .top { position:relative; background:radial-gradient(900px 260px at 82% -40%, #2a63d6 0%, transparent 60%), linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%); color:#fff; overflow:hidden; }
+  .top svg.net { position:absolute; right:0; top:0; height:100%; width:min(560px,60%); opacity:.9; pointer-events:none; }
+  .net .edge { stroke:#7fb0ff; stroke-opacity:.45; stroke-width:1.2; fill:none; stroke-dasharray:260; stroke-dashoffset:260; animation:draw 1.6s ease-out .2s forwards; }
+  .net .node { fill:#0b1f3a; stroke:#9cc3ff; stroke-width:1.6; }
+  .net .node.hot { fill:var(--amber); stroke:#ffe2ad; }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  .bar { position:relative; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 28px; }
+  .brand { display:flex; align-items:center; gap:12px; font-weight:650; letter-spacing:.01em; }
+  .logo { width:34px; height:34px; border-radius:9px; background:linear-gradient(145deg,#2f7bff,#14b8b0); display:grid; place-items:center; box-shadow:0 4px 14px rgba(20,184,176,.35); }
+  .brand small { display:block; font-weight:400; font-size:12.5px; color:#b9c9e4; margin-top:-2px; }
+  .user { display:flex; align-items:center; gap:12px; font-size:13.5px; color:#d3def1; }
+  .user .dot { width:8px; height:8px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 3px rgba(20,184,176,.25); }
+  .btn-ghost { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25); color:#fff; padding:5px 12px; border-radius:8px; }
+  .btn-ghost:hover { background:rgba(255,255,255,.2); }
+  .hero { position:relative; padding:26px 28px 70px; max-width:1100px; margin:0 auto; }
+  .hero h1 { margin:0 0 8px; font-size:clamp(26px,4vw,38px); line-height:1.12; font-weight:680; letter-spacing:-.02em; max-width:15em; }
+  .hero p { margin:0; max-width:40em; color:#c6d4ec; font-size:15.5px; }
+
+  /* ---------- Pestanas ---------- */
+  .tabs-wrap { max-width:1100px; width:100%; margin:-44px auto 0; padding:0 20px; position:relative; }
+  .tabs { display:flex; gap:4px; }
+  .tab { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); border-bottom:none; color:#e2ebfa; padding:10px 20px; border-radius:12px 12px 0 0; font-weight:600; display:flex; gap:8px; align-items:center; backdrop-filter:blur(4px); }
+  .tab[aria-selected="true"] { background:var(--surface); color:var(--navy); border-color:var(--surface); }
+  .tab .count { background:var(--paper); color:var(--muted); font-size:12px; padding:0 8px; border-radius:999px; font-weight:600; }
+  .panel-wrap { background:var(--surface); border-radius:0 14px 14px 14px; box-shadow:0 12px 40px rgba(11,31,58,.12); min-height:420px; display:flex; flex-direction:column; }
+  main { flex:1; display:flex; flex-direction:column; max-width:1100px; width:100%; margin:0 auto; padding:0 20px 20px; }
+
+  /* ---------- Consultas ---------- */
+  .panel { display:none; flex-direction:column; flex:1; }
+  .panel.on { display:flex; }
+  #log { flex:1; padding:22px 26px 8px; overflow-y:auto; max-height:58vh; min-height:260px; }
+  .msg { margin:0 0 16px; display:flex; gap:10px; }
+  .msg.user { justify-content:flex-end; }
+  .avatar { flex:none; width:30px; height:30px; border-radius:9px; background:linear-gradient(145deg,#2f7bff,#14b8b0); display:grid; place-items:center; margin-top:2px; }
+  .bubble { max-width:min(92%,860px); padding:11px 15px; border-radius:4px 14px 14px 14px; background:#f5f8fc; border:1px solid var(--rule); overflow-x:auto; }
+  .user .bubble { background:var(--navy); color:#fff; border-color:var(--navy); border-radius:14px 14px 4px 14px; white-space:pre-wrap; }
+  .bubble p { margin:0 0 8px; } .bubble p:last-child { margin:0; }
+  .bubble ul { margin:4px 0 8px; padding-left:20px; }
+  .bubble code { background:#e8eef7; padding:1px 6px; border-radius:5px; font-size:13px; }
+  .tablebox { margin:8px 0 10px; border:1px solid var(--rule); border-radius:10px; overflow:hidden; background:#fff; }
+  .tablebox .scroll { overflow:auto; max-height:360px; }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th,td { padding:7px 12px; text-align:left; border-bottom:1px solid #edf1f6; white-space:nowrap; }
+  th { background:#eaf0f9; position:sticky; top:0; font-weight:650; }
+  tr:nth-child(even) td { background:#fafcfe; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .tablebox .tools { display:flex; justify-content:flex-end; padding:5px 8px; background:#f5f8fc; border-top:1px solid var(--rule); }
+  .tools button { background:none; border:none; color:var(--cobalt); font-size:13px; padding:2px 6px; border-radius:6px; }
+  .tools button:hover { background:#e6eeff; }
+  .typing { color:var(--muted); display:flex; gap:8px; align-items:center; }
+  .typing i { width:7px; height:7px; border-radius:50%; background:var(--cobalt); animation:blink 1s infinite ease-in-out; }
+  .typing i:nth-child(2){ animation-delay:.15s } .typing i:nth-child(3){ animation-delay:.3s }
+  @keyframes blink { 0%,80%,100%{opacity:.25} 40%{opacity:1} }
+  .error .bubble { background:#fdecea; border-color:#f3c0bb; color:#7a1a14; }
+
+  .start { padding:26px 26px 6px; }
+  .start h2 { margin:0 0 4px; font-size:18px; letter-spacing:-.01em; }
+  .start p { margin:0 0 16px; color:var(--muted); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+  .card { text-align:left; background:#fff; border:1px solid var(--rule); border-left:4px solid var(--cobalt); border-radius:6px 14px 14px 6px; padding:12px 14px; display:flex; gap:12px; align-items:flex-start; transition:transform .15s, box-shadow .15s, border-color .15s; }
+  .card:nth-child(3n+2) { border-left-color:var(--teal); }
+  .card:nth-child(3n) { border-left-color:var(--amber); }
+  .card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(11,31,58,.1); }
+  .card svg { flex:none; margin-top:2px; color:var(--navy2); }
+  .card b { display:block; font-weight:650; }
+  .card span { color:var(--muted); font-size:13.5px; line-height:1.4; display:block; }
+
+  form { border-top:1px solid var(--rule); padding:14px 22px; background:#fbfcfe; border-radius:0 0 14px 14px; }
+  .row { display:flex; gap:10px; align-items:flex-end; }
+  textarea { flex:1; resize:none; font:inherit; padding:11px 14px; border:1.5px solid var(--rule); border-radius:12px; outline:none; max-height:140px; background:#fff; }
+  textarea:focus { border-color:var(--cobalt); box-shadow:0 0 0 3px rgba(31,94,255,.15); }
+  .btn { background:var(--cobalt); color:#fff; border:none; border-radius:12px; padding:11px 22px; font-weight:600; }
+  .btn:hover { background:var(--cobalt-dark); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .btn-soft { background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:10px 14px; color:var(--ink); }
+  .btn-soft:hover { border-color:var(--cobalt); color:var(--cobalt); }
+  .hint { margin:8px 2px 0; font-size:12.5px; color:var(--muted); display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+
+  /* ---------- Historial ---------- */
+  .hist-head { display:flex; gap:10px; padding:20px 26px 10px; align-items:center; flex-wrap:wrap; }
+  .hist-head h2 { margin:0; font-size:18px; letter-spacing:-.01em; flex:1; min-width:200px; }
+  .hist-head input { padding:9px 12px; border:1.5px solid var(--rule); border-radius:10px; font:inherit; min-width:220px; outline:none; }
+  .hist-head input:focus { border-color:var(--cobalt); }
+  #hist { padding:4px 26px 24px; }
+  .item { border:1px solid var(--rule); border-radius:12px; margin:0 0 10px; background:#fff; overflow:hidden; }
+  .item header { display:flex; gap:12px; align-items:flex-start; padding:12px 14px; }
+  .item .when { flex:none; font-size:12.5px; color:var(--muted); width:128px; padding-top:2px; }
+  .item .q { flex:1; font-weight:600; }
+  .item .acts { flex:none; display:flex; gap:4px; }
+  .item .acts button { background:none; border:none; color:var(--cobalt); padding:3px 8px; border-radius:7px; font-size:13.5px; }
+  .item .acts button:hover { background:#e6eeff; }
+  .item .ans { display:none; border-top:1px solid var(--rule); padding:12px 14px; background:#f8fafd; }
+  .item.open .ans { display:block; }
+  .empty { text-align:center; color:var(--muted); padding:48px 10px; }
+  .empty b { display:block; color:var(--ink); font-size:16px; margin-bottom:4px; }
+  .note { margin:0 26px 18px; font-size:12.5px; color:var(--muted); }
+
+  #gate { margin:80px auto; text-align:center; color:var(--muted); max-width:36em; padding:0 20px; }
+  footer { text-align:center; color:var(--muted); font-size:12.5px; padding:6px 10px 18px; }
+
+  @media (max-width:640px) {
+    .bar,.hero { padding-left:16px; padding-right:16px; } .top svg.net { opacity:.35; }
+    #log,.start,.hist-head,#hist { padding-left:14px; padding-right:14px; }
+    .item header { flex-wrap:wrap; } .item .when { width:100%; }
+  }
+  @media (prefers-reduced-motion:reduce) { .net .edge { animation:none; stroke-dashoffset:0; } .card,.typing i { transition:none; animation:none; } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <svg class="net" viewBox="0 0 560 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <path class="edge" d="M60 150 L170 70 L290 120 L400 40 L510 100"/>
+    <path class="edge" d="M170 70 L230 190 L350 170 L290 120"/>
+    <path class="edge" d="M400 40 L470 170 L350 170"/>
+    <path class="edge" d="M60 150 L230 190"/>
+    <circle class="node" cx="60" cy="150" r="6"/><circle class="node" cx="170" cy="70" r="7"/>
+    <circle class="node hot" cx="290" cy="120" r="8"/><circle class="node" cx="400" cy="40" r="6"/>
+    <circle class="node" cx="510" cy="100" r="7"/><circle class="node" cx="230" cy="190" r="6"/>
+    <circle class="node" cx="350" cy="170" r="7"/><circle class="node" cx="470" cy="170" r="5"/>
+  </svg>
+  <div class="bar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <div>Equipo de Seguridad AWS<small>AWS Security</small></div>
+    </div>
+    <div class="user"><span class="dot" id="dot" hidden></span><span id="who"></span><button class="btn-ghost" id="logout" hidden>Cerrar sesi&oacute;n</button></div>
+  </div>
+  <div class="hero">
+    <h1>Discovery de recursos AWS</h1>
+    <p>Encuentra cualquier recurso de las cuentas de la organizaci&oacute;n, sin importar cu&aacute;ndo se cre&oacute;. Escribe tu pregunta como se la har&iacute;as a un compa&ntilde;ero del equipo.</p>
+  </div>
+</div>
+
+<div id="gate">Verificando sesi&oacute;n&hellip;</div>
+
+<div class="tabs-wrap" id="tabs" hidden>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-chat" aria-selected="true" aria-controls="p-chat">Consultas</button>
+    <button class="tab" role="tab" id="t-hist" aria-selected="false" aria-controls="p-hist">Historial <span class="count" id="hcount">0</span></button>
+  </div>
+</div>
+
+<main id="main" hidden>
+  <div class="panel-wrap">
+    <section class="panel on" id="p-chat" role="tabpanel" aria-labelledby="t-chat">
+      <div class="start" id="start">
+        <h2>&iquest;Qu&eacute; quieres encontrar?</h2>
+        <p>Elige un punto de partida o escribe tu propia pregunta abajo.</p>
+        <div class="cards" id="cards"></div>
+      </div>
+      <div id="log" hidden></div>
+      <form id="form">
+        <div class="row">
+          <textarea id="input" rows="1" maxlength="2000" aria-label="Tu pregunta" placeholder="Ejemplo: claves KMS de la cuenta 123456789012 creadas antes de 2023"></textarea>
+          <button class="btn-soft" type="button" id="newchat" hidden>Nueva conversaci&oacute;n</button>
+          <button class="btn" id="send" type="submit">Consultar</button>
+        </div>
+        <div class="hint"><span>Enter para consultar, Shift + Enter para una l&iacute;nea nueva.</span><span>Los datos vienen de AWS Config y pueden tener unos minutos de retraso.</span></div>
+      </form>
+    </section>
+
+    <section class="panel" id="p-hist" role="tabpanel" aria-labelledby="t-hist">
+      <div class="hist-head">
+        <h2>Historial de consultas</h2>
+        <input id="hfilter" type="search" placeholder="Buscar en el historial" aria-label="Buscar en el historial">
+        <button class="btn-soft" id="hclear" type="button">Borrar historial</button>
+      </div>
+      <div id="hist"></div>
+      <p class="note">El historial se guarda solo en este navegador y para tu usuario. No lo ve nadie m&aacute;s.</p>
+    </section>
+  </div>
+</main>
+
+<footer>Herramienta de seguridad AWS. Solo lectura: no modifica ning&uacute;n recurso.</footer>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  const C = window.APP_CONFIG;
+  const REDIRECT = location.origin + "/";
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- almacenamiento (con respaldo en memoria) ----------
+  const mem = {};
+  const store = {
+    get(k) { try { return sessionStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+    del(k) { try { sessionStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+  };
+  const lstore = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return mem["L" + k] || null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem["L" + k] = v; } }
+  };
+
+  // ---------- inicio de sesion (PKCE) ----------
+  const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const rand = (n) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+  async function sha256(text) { return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); }
+
+  async function login() {
+    const verifier = rand(48), state = rand(16);
+    store.set("pkce_verifier", verifier); store.set("pkce_state", state);
+    const q = new URLSearchParams({
+      response_type: "code", client_id: C.CLIENT_ID, redirect_uri: REDIRECT, scope: C.SCOPES,
+      code_challenge_method: "S256", code_challenge: b64url(await sha256(verifier)), state: state
+    });
+    location.assign(C.COGNITO_DOMAIN + "/oauth2/authorize?" + q);
+  }
+  async function exchangeCode(code) {
+    const body = new URLSearchParams({
+      grant_type: "authorization_code", client_id: C.CLIENT_ID, code: code,
+      redirect_uri: REDIRECT, code_verifier: store.get("pkce_verifier") || ""
+    });
+    const r = await fetch(C.COGNITO_DOMAIN + "/oauth2/token", {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body
+    });
+    if (!r.ok) throw new Error("No se pudo completar el inicio de sesión (" + r.status + "). Vuelve a intentarlo.");
+    const t = await r.json();
+    store.set("id_token", t.id_token); store.del("pkce_verifier"); store.del("pkce_state");
+  }
+  function claims(token) {
+    try { return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return null; }
+  }
+  function validToken() {
+    const t = store.get("id_token"); const c = t && claims(t);
+    return c && c.exp * 1000 > Date.now() + 30000 ? t : null;
+  }
+  function logout() {
+    store.del("id_token");
+    location.assign(C.COGNITO_DOMAIN + "/logout?" + new URLSearchParams({ client_id: C.CLIENT_ID, logout_uri: REDIRECT }));
+  }
+
+  // ---------- markdown seguro ----------
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const cells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  const isNum = (s) => /^[\d.,]+$/.test(s);
+
+  function md(text) {
+    const lines = String(text).split("\n"); let out = "", i = 0;
+    while (i < lines.length) {
+      const l = lines[i];
+      if (/^\s*\|/.test(l) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+        const head = cells(l); i += 2; const rows = [];
+        while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
+        out += '<div class="tablebox"><div class="scroll"><table><thead><tr>' + head.map((h) => "<th>" + inline(h) + "</th>").join("") +
+          "</tr></thead><tbody>" + rows.map((r) => "<tr>" + r.map((c) => "<td" + (isNum(c) ? ' class="num"' : "") + ">" + inline(c) + "</td>").join("") + "</tr>").join("") +
+          '</tbody></table></div><div class="tools"><button type="button" data-csv>Descargar CSV</button></div></div>';
+      } else if (/^\s*[-*]\s+/.test(l)) {
+        out += "<ul>";
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) out += "<li>" + inline(lines[i++].replace(/^\s*[-*]\s+/, "")) + "</li>";
+        out += "</ul>";
+      } else if (l.trim() === "") { i++; }
+      else {
+        const p = [];
+        while (i < lines.length && lines[i].trim() !== "" && !/^\s*\|/.test(lines[i]) && !/^\s*[-*]\s+/.test(lines[i])) p.push(lines[i++]);
+        out += "<p>" + p.map(inline).join("<br>") + "</p>";
+      }
+    }
+    return out;
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-csv]"); if (!b) return;
+    const t = b.closest(".tablebox").querySelector("table");
+    const csv = [...t.rows].map((r) => [...r.cells].map((c) => '"' + c.textContent.replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "discovery-" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // ---------- historial local ----------
+  let userKey = "cd_history_anon", entries = [];
+  function loadHist() { try { entries = JSON.parse(lstore.get(userKey) || "[]"); } catch (e) { entries = []; } }
+  function saveHist() { try { lstore.set(userKey, JSON.stringify(entries.slice(0, 100))); } catch (e) {} }
+  function addHist(q, a) { entries.unshift({ id: Date.now(), ts: Date.now(), q: q, a: String(a).slice(0, 30000) }); entries = entries.slice(0, 100); saveHist(); renderHist(); }
+  const fmt = (ts) => new Date(ts).toLocaleString("es-PE", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+
+  function renderHist() {
+    const f = $("hfilter").value.trim().toLowerCase();
+    const list = entries.filter((e) => !f || e.q.toLowerCase().includes(f) || e.a.toLowerCase().includes(f));
+    $("hcount").textContent = entries.length;
+    const box = $("hist"); box.innerHTML = "";
+    if (!list.length) {
+      box.innerHTML = '<div class="empty"><b>' + (entries.length ? "Sin resultados" : "Aún no hay consultas") + "</b>" +
+        (entries.length ? "Prueba con otra palabra." : "Cuando hagas una consulta, quedará guardada aquí para repetirla o revisarla.") + "</div>";
+      return;
+    }
+    list.forEach((e) => {
+      const d = document.createElement("div"); d.className = "item";
+      d.innerHTML = '<header><div class="when">' + esc(fmt(e.ts)) + '</div><div class="q">' + esc(e.q) + '</div><div class="acts">' +
+        '<button type="button" data-a="view">Ver respuesta</button><button type="button" data-a="again">Repetir consulta</button><button type="button" data-a="del">Eliminar</button></div></header><div class="ans"></div>';
+      d.querySelector(".ans").innerHTML = md(e.a);
+      d.querySelector(".acts").addEventListener("click", (ev) => {
+        const a = ev.target.dataset.a; if (!a) return;
+        if (a === "view") { d.classList.toggle("open"); ev.target.textContent = d.classList.contains("open") ? "Ocultar respuesta" : "Ver respuesta"; }
+        if (a === "again") { showTab("chat"); ask(e.q); }
+        if (a === "del") { entries = entries.filter((x) => x.id !== e.id); saveHist(); renderHist(); }
+      });
+      box.appendChild(d);
+    });
+  }
+
+  // ---------- pestanas ----------
+  function showTab(name) {
+    const chat = name === "chat";
+    $("p-chat").classList.toggle("on", chat); $("p-hist").classList.toggle("on", !chat);
+    $("t-chat").setAttribute("aria-selected", chat); $("t-hist").setAttribute("aria-selected", !chat);
+    if (chat) $("input").focus();
+  }
+
+  // ---------- chat ----------
+  let convo = [], busy = false;
+  const ICONS = {
+    server: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+    box: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>'
+  };
+  const STARTS = [
+    ["layers", "Recursos por tipo", "Cuántos recursos hay de cada tipo en toda la organización.", "¿Cuántos recursos hay por tipo? Excluye los tipos AWS::Config."],
+    ["server", "Instancias EC2", "Todas las instancias EC2, agrupadas por cuenta.", "¿Cuántas instancias EC2 hay por cuenta?"],
+    ["key", "Claves KMS antiguas", "Claves creadas antes de 2023, con su cuenta y región.", "Lista las claves KMS creadas antes de 2023 con su cuenta y región."],
+    ["lock", "Secretos por cuenta", "Cuántos secretos de Secrets Manager tiene cada cuenta.", "¿Cuántos secretos de Secrets Manager hay por cuenta?"],
+    ["box", "Servicios ECS", "Servicios y task definitions de ECS por cuenta.", "Dame los servicios ECS agrupados por cuenta."],
+    ["globe", "Recursos por región", "Distribución de los recursos entre regiones.", "¿Cuántos recursos hay por región?"]
+  ];
+
+  function addMsg(role, html, cls) {
+    $("start").hidden = true; $("log").hidden = false; $("newchat").hidden = false;
+    const d = document.createElement("div"); d.className = "msg " + role + (cls ? " " + cls : "");
+    if (role === "bot") d.insertAdjacentHTML("beforeend", '<div class="avatar" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3z"/></svg></div>');
+    const b = document.createElement("div"); b.className = "bubble"; b.innerHTML = html;
+    d.appendChild(b); $("log").appendChild(d); $("log").scrollTop = $("log").scrollHeight;
+    return d;
+  }
+
+  async function ask(text) {
+    text = String(text || "").trim();
+    if (busy || !text) return;
+    const token = validToken(); if (!token) return login();
+    busy = true; $("send").disabled = true;
+    addMsg("user", esc(text));
+    const wait = addMsg("bot", '<span class="typing"><i></i><i></i><i></i> Consultando el inventario</span>');
+    try {
+      const r = await fetch(C.API_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify({ message: text, history: convo })
+      });
+      if (r.status === 401 || r.status === 403) { store.del("id_token"); return login(); }
+      const data = await r.json().catch(() => ({}));
+      wait.remove();
+      if (!r.ok) { addMsg("bot", esc(data.error || data.message || ("Error " + r.status + ". Intenta de nuevo.")), "error"); }
+      else {
+        convo = data.history || convo;
+        const reply = data.reply || "La consulta no devolvió texto. Reformula la pregunta.";
+        addMsg("bot", md(reply)); addHist(text, reply);
+      }
+    } catch (e) {
+      wait.remove(); addMsg("bot", "No se pudo contactar al servicio. Revisa tu conexión e intenta de nuevo.", "error");
+    } finally { busy = false; $("send").disabled = false; $("input").focus(); }
+  }
+
+  function newChat() {
+    convo = []; $("log").innerHTML = ""; $("log").hidden = true; $("start").hidden = false; $("newchat").hidden = true; $("input").focus();
+  }
+
+  // ---------- arranque ----------
+  async function start() {
+    const p = new URLSearchParams(location.search);
+    try {
+      if (p.get("code")) {
+        if (p.get("state") !== store.get("pkce_state")) throw new Error("La sesión de inicio no coincide. Vuelve a abrir la página.");
+        await exchangeCode(p.get("code"));
+        window.history.replaceState({}, "", REDIRECT);
+      } else if (p.get("error")) {
+        $("gate").textContent = "No se pudo iniciar sesión: " + (p.get("error_description") || p.get("error")); return;
+      }
+    } catch (e) { $("gate").textContent = e.message; return; }
+
+    const token = validToken(); if (!token) return login();
+    const c = claims(token) || {};
+    const name = c.email || c["cognito:username"] || "";
+    $("who").textContent = name; $("dot").hidden = false;
+    $("logout").hidden = false; $("logout").onclick = logout;
+    userKey = "cd_history_" + (c.sub || name || "anon"); loadHist(); renderHist();
+
+    $("gate").hidden = true; $("tabs").hidden = false; $("main").hidden = false;
+    STARTS.forEach((s) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "card";
+      b.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[s[0]] + "</svg><div><b>" + esc(s[1]) + "</b><span>" + esc(s[2]) + "</span></div>";
+      b.onclick = () => ask(s[3]); $("cards").appendChild(b);
+    });
+    $("input").focus();
+  }
+
+  $("t-chat").onclick = () => showTab("chat");
+  $("t-hist").onclick = () => showTab("hist");
+  $("newchat").onclick = newChat;
+  $("hfilter").addEventListener("input", renderHist);
+  $("hclear").onclick = () => { if (entries.length && confirm("¿Borrar todo el historial de este navegador?")) { entries = []; saveHist(); renderHist(); } };
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); const t = $("input").value; $("input").value = ""; $("input").style.height = "auto"; ask(t); });
+  $("input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("form").requestSubmit(); } });
+  $("input").addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + "px"; });
+
+  start();
+})();
+</script>
+</body>
+</html>
